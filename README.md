@@ -23,14 +23,13 @@
 
 ## ⚽ Nonton Piala Dunia 2026 GRATIS
 
-Piala Dunia FIFA 2026 (11 Juni – 19 Juli 2026). **TVRI memegang hak siar di Indonesia, tapi TIDAK menyiarkan online** via tvri.go.id — gratis hanya lewat **TV digital terestrial (DVB-T2)**, atau online berbayar via **MAXStream (Telkomsel) / Folaplay**. Channel sepak bola lain tersedia di playlist ini, grup **`WorldCup 2026`** + channel bola di **`Indonesia Channels`**:
+Piala Dunia FIFA 2026 (11 Juni – 19 Juli 2026). **TVRI memegang hak siar di Indonesia, tapi TIDAK menyiarkan online** via tvri.go.id — gratis hanya lewat **TV digital terestrial (DVB-T2)**, atau online berbayar via **MAXStream (Telkomsel) / Folaplay**. Channel sepak bola lain tersedia di playlist ini, grup **`WorldCup 2026`**:
 
 | Channel | Acara | Format |
 |---------|-------|--------|
 | **TVRI Nasional** | Siaran nasional FTA (bukan stream WC online) | HLS — jalan di semua player |
 | **TVP Sport, JOJ Sport, ČT Sport** | Feed olahraga (ada EPG jadwal asli) | DASH/DRM — butuh TiviMate / OTT Navigator / Kodi |
 | **RTB Go Live & Aneka** | Feed Brunei (geo-locked) | HLS — mungkin geo-block dari luar negeri |
-| **TransTV, Trans7, Metro TV** | Bola Indonesia | HLS — jalan di semua player |
 | **beIN Sports, SPOTV, Champions TV** | Liga top Eropa | DASH/DRM — butuh TiviMate / OTT Navigator / Kodi |
 
 > 💡 Kalau muncul **"siaran ini tidak didukung"**, itu channel format **DASH + DRM** — pakai **TiviMate**, **OTT Navigator**, atau **Kodi** (bukan VLC). Atau pilih channel HLS (non-DRM) di grup **Indonesia Channels** yang jalan di player apa pun.
@@ -59,19 +58,22 @@ Salin salah satu link di bawah ke IPTV player kamu:
 
 | Link | Keterangan |
 |------|------------|
-| `https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u` | ⭐ Playlist utama (lengkap, termasuk DASH/DRM) |
-| `https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u` | 📺 Playlist OTT-friendly / Smart TV (non-DASH/DRM, HLS saja) |
-| `https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml` | 🗓️ EPG XMLTV (jadwal acara) |
+| **`https://bit.ly/dhanytv`** | ⭐ Playlist utama (lengkap, termasuk DASH/DRM) |
+| **`https://bit.ly/dhanytv-ott`** | 📺 Playlist OTT-friendly / Smart TV (non-DASH/DRM, HLS saja) |
+| **`https://bit.ly/dhanytv-televizo`** | 📱 Khusus APK Televizo (penuh, DRM DASH dibuang) |
+| **`https://bit.ly/dhanytv-televizo-id`** | 🇮🇩 Khusus APK Televizo — Indonesia saja |
+| **`https://bit.ly/dhanytv-epg`** | 🗓️ EPG XMLTV (jadwal acara) |
 
-**Short link:** [`bit.ly/dhanytv`](https://bit.ly/dhanytv) · [`bit.ly/dhanytv-ott`](https://bit.ly/dhanytv-ott) · [`bit.ly/dhanytv-epg`](https://bit.ly/dhanytv-epg)
+**Short link:** [`bit.ly/dhanytv`](https://bit.ly/dhanytv) · [`bit.ly/dhanytv-ott`](https://bit.ly/dhanytv-ott) · [`bit.ly/dhanytv-televizo`](https://bit.ly/dhanytv-televizo) · [`bit.ly/dhanytv-televizo-id`](https://bit.ly/dhanytv-televizo-id) · [`bit.ly/dhanytv-epg`](https://bit.ly/dhanytv-epg)
 
 | Statistik | Jumlah |
 |-----------|--------|
-| Channel playlist utama | **920+** |
-| Channel OTT-friendly | **740+** |
-| Channel dengan EPG | 870+ (jadwal asli: ~120 channel ID/regional; lainnya placeholder) |
-| Programme entries | **32.900+** |
-| Negara | **27+** |
+| Channel playlist utama | **859** |
+| Channel OTT-friendly | **829** |
+| Channel varian Televizo | **842** (penuh) · **193** (Indonesia) |
+| Channel dengan EPG | **879** (semua tvg-id di playlist tercakup) |
+| Programme entries | **23.800+** |
+| Negara | **55 grup/negara** |
 | Update | **Otomatis tiap hari** |
 
 ---
@@ -93,11 +95,11 @@ Salin salah satu link di bawah ke IPTV player kamu:
 
 1. Buka player → **Add Playlist** / **Tambah Playlist**
 2. Pilih **M3U URL**
-3. Paste: `https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u`
+3. Paste: `https://bit.ly/dhanytv`
 4. Simpan, tunggu loading selesai.
 
 EPG sudah tertanam di header playlist. Kalau jadwal tidak muncul, tambah URL EPG manual:
-`https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml`
+`https://bit.ly/dhanytv-epg`
 
 ### 3. Channel "tidak didukung"?
 
@@ -154,22 +156,64 @@ Channel tanpa jadwal asli tetap dibuatkan entry placeholder supaya terbaca semua
 
 ---
 
+## 🔤 Urutan Channel & Fallback
+
+Playlist diurutkan **dari channel yang paling sering ditonton** (FTA nasional → pay-TV populer → lokal daerah → berita/olahraga internasional → regional → benua), bukan alfabetis. Tabel peringkatnya ada di `update-script/popularity.json` dan ikut dipakai setiap auto-update.
+
+Channel yang punya beberapa sumber ditaruh **menumpuk**: sumber utama di atas, lalu salinan cadangan dengan akhiran `(2)`, `(3)`, dan seterusnya. Jadi kalau sumber pertama mati, cadangannya ada tepat di bawahnya tanpa harus mencari ke seluruh daftar.
+
+```
+#EXTINF:-1 tvg-id="SCTV.id" ...,SCTV (Vidio)
+https://…/sctv-utama.m3u8
+#EXTINF:-1 tvg-id="SCTV.id" ...,SCTV (2)
+https://…/sctv-cadangan.m3u8
+```
+
+Yang **tidak** diubah saat pengurutan: nama sumber utama (favorit di player tidak pecah), `tvg-id` (EPG tetap nyambung), `group-title`, dan seluruh baris `#EXTVLCOPT`/`#KODIPROP`/`license_key` yang menempel pada tiap entri.
+
+---
+
+## 📱 Varian Televizo (`televizo/`)
+
+Dua file khusus APK **Televizo**, dibuat mengikuti [spesifikasi format Televizo](televizo/README.md):
+
+| Link pendek | Channel | Isi | Kegunaan |
+|---|---:|---|---|
+| **https://bit.ly/dhanytv-televizo** | **842** | Semua grup, kanal DASH ber-DRM dibuang | Pengguna Televizo yang mau daftar penuh |
+| **https://bit.ly/dhanytv-televizo-id** | **193** | Indonesia saja (grup tidak diubah) | Yang cuma butuh channel lokal |
+
+| 1. Buka Televizo | 2. Pilih M3U baru | 3. Isi nama + tautan |
+|---|---|---|
+| ![Layar awal](televizo/img/01-layar-awal.jpg) | ![Menu playlist](televizo/img/02-menu-playlist.jpg) | ![Form playlist](televizo/img/03-form-playlist.jpg) |
+
+| 4. Simpan | 5. Daftar grup | 6. Nonton + EPG |
+|---|---|---|
+| ![Dialog peringatan](televizo/img/04-peringatan-simpan.jpg) | ![Daftar grup](televizo/img/05-daftar-grup.jpg) | ![SCTV + jadwal](televizo/img/06-sctv-jadwal.jpg) |
+
+Tutorial lengkap 6 langkah (EPG manual, interval update, solusi "playlist already
+exists") ada di **[`televizo/README.md`](televizo/README.md)**.
+
+Bedanya dengan playlist utama: header `#EXTM3U` selalu memuat `url-tvg` **dan** `x-tvg-url`, setiap entri yang butuh Referer/User-Agent diberi pasangan `#EXTVLCOPT:http-referrer` + `http-referer`, dan kanal DRM (ClearKey/Widevine) tidak dimasukkan karena Televizo tidak bisa memutarnya tanpa lisensi.
+
+---
+
 ## ⚙️ Auto-Update Pipeline
 
 Playlist di-update otomatis setiap **hari 07:00 WIB** via GitHub Actions:
 
 ```
-Source M3U (×2) → merge_source → merge_extra → merge_international → cleanup → generate_epg → safety-gate → Git Push
-   (rahasia)       (sanitize)    (Bola/World Cup) (iptv-org 27 negara) (validate+OTT+blocklist) (EPG XMLTV)
+Source M3U (×2) → merge_source → merge_extra → merge_international → cleanup → generate_epg → sort+Televizo → safety-gate → Git Push
+   (rahasia)       (sanitize)    (Bola/World Cup) (iptv-org 27 negara) (validate+OTT+blocklist) (EPG XMLTV)   (urut populer + varian Televizo)
 ```
 
 - ✅ Tarik source terbaru + sanitasi link
 - ✅ **URL source disimpan di GitHub Secrets** (`PLAYLIST_SOURCE`, `PLAYLIST_SOURCE_2`) — tidak pernah ditulis di kode
-- ✅ **Channel Piala Dunia 2026 & Bola Indonesia selalu di-inject ulang** (tidak pernah terhapus)
+- ✅ **Channel Piala Dunia 2026 selalu di-inject ulang** (tidak pernah terhapus)
 - ✅ Tambah channel internasional dari [iptv-org](https://github.com/iptv-org/iptv) (27 negara)
 - ✅ Deduplikasi + **buang channel mati otomatis lewat `blocklist.txt`** + fix syntax M3U
 - ✅ Generate playlist OTT-friendly (HLS, non-DRM)
 - ✅ Generate EPG XMLTV multi-source (19 sumber)
+- ✅ Urutkan channel per popularitas + tumpuk fallback, lalu bangun varian Televizo (`televizo/`)
 - ✅ **Safety gate:** commit dibatalkan kalau channel/EPG anjlok tidak wajar
 
 Trigger manual: tab **Actions** → **Auto Update IPTV Playlist** → **Run workflow**.
@@ -201,7 +245,16 @@ Hasil uji terakhir (dari VPS luar Indonesia): **951 channel · 731 `ok` (77%) ·
 
 ```
 ├── dhanytv.m3u                 # Playlist utama (920+ channel)
-├── dhanytv-ott.m3u             # Playlist OTT-friendly (740+ channel, non-DASH/DRM)
+├── dhanytv-ott.m3u             # Playlist OTT-friendly (829 channel, non-DASH/DRM)
+├── televizo/                   # Varian khusus APK Televizo (penuh + Indonesia)
+│   ├── dhanytv-televizo.m3u8   # 842 channel, DRM DASH dibuang
+│   ├── dhanytv-televizo-id.m3u8# 193 channel Indonesia
+│   └── img/                    # 6 screenshot tutorial pasang
+│   └── README.md               # Aturan format + cara pakai
+├── update-script/popularity.json  # Tabel peringkat popularitas channel
+├── update-script/sort_channels.py # Pengurut + penumpuk fallback
+├── update-script/make_televizo.py # Generator varian Televizo
+├── update-script/tests/        # Unit test (sort + Televizo)
 ├── epg.xml                     # EPG XMLTV (auto-generated, ~9 MB)
 ├── LICENSE                     # MIT License
 ├── DISCLAIMER.md               # Catatan hukum / DMCA
@@ -230,7 +283,7 @@ git clone https://github.com/dhasap/dhanytv.git && cd dhanytv
 # Merge dari source
 python3 update-script/merge_source.py <source.m3u> --target dhanytv.m3u
 
-# Inject channel kurasi (World Cup, Bola Indonesia)
+# Inject channel kurasi (World Cup)
 python3 update-script/merge_extra.py
 
 # Merge channel internasional (iptv-org)
@@ -256,11 +309,28 @@ Channel manual (yang tidak ada di source) ditambahkan di **`update-script/extra_
 
 ### 🌟 Kontributor
 
-Terima kasih untuk yang sudah bantu bikin playlist ini tetap hidup:
-
-- **[Tesjiwa](https://github.com/Tesjiwa)** — menemukan relay ANTV (Vidio 782) yang bisa dipakai publik, plus laporan channel mati yang detail di [#44](https://github.com/dhasap/dhanytv/issues/44). ANTV HD sekarang aktif di playlist berkat ini.
-
-Mau namamu di sini? Kirim PR atau laporan channel mati yang jelas — kontribusi yang kepakai akan dicatat.
+<table>
+  <tr>
+    <td align="center" width="140">
+      <a href="https://github.com/dhasap">
+        <img src="https://github.com/dhasap.png?size=200" width="96" alt="dhasap"><br>
+        <sub><b>dhasap</b></sub>
+      </a>
+    </td>
+    <td align="center" width="140">
+      <a href="https://github.com/Tesjiwa">
+        <img src="https://github.com/Tesjiwa.png?size=200" width="96" alt="Tesjiwa"><br>
+        <sub><b>Tesjiwa</b></sub>
+      </a>
+    </td>
+    <td align="center" width="140">
+      <a href="https://github.com/dhasap/dhanytv/issues">
+        <img src="https://img.shields.io/badge/+-kontributor-2b3137?style=flat-square" alt="jadilah kontributor"><br>
+        <sub><b>kamu?</b></sub>
+      </a>
+    </td>
+  </tr>
+</table>
 
 ---
 

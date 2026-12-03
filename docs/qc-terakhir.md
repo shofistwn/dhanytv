@@ -1,102 +1,73 @@
-# QC Terakhir — 2026-11-29
+# QC Terakhir — 2026-12-02
 
-Hasil uji tayang sungguhan (ffmpeg: manifest + decode + frame unik) atas
-playlist terurut 863 kanal. Uji jalan 4 worker, lalu **semua** kegagalan diuji
-ulang serial supaya timeout paralel tidak dihitung rusak.
+Uji tayang seluruh `dhanytv.m3u` (872 entri) memakai `update-script/check_playlist.py`
+(32 worker): manifest dibaca, segmen/init pertama diunduh, DASH diperiksa sampai
+segmen media. Kegagalan transient diuji ulang serial.
 
 ## Ringkasan
 
-| Cakupan | Entri | Jalan | Geo-block | DRM | Cacat |
-|---|---|---|---|---|---|
-| Kanal Indonesia + lokal | 131 | 115 (87,8%) | 9 | 1 | 6 |
-| Seluruh playlist | 863 | 567 (65,7%) | 127 | 101 | 68 |
+| Status | Entri | Arti |
+|---|---:|---|
+| `ok` | 559 (64,1%) | manifest + segmen pertama terbaca |
+| `geo/auth 403` | 130 | sumber menolak IP di luar wilayahnya |
+| `dash-seg` | 67 | segmen DASH gagal saat diuji (lihat catatan 424) |
+| `geo/client` | 66 | route `client` — proxy astatv minta IP asal |
+| `timeout/refused` | 28 | host tidak menjawab dalam batas waktu |
+| `404` | 9 | path manifest hilang di sumber |
+| `http 424` | 6 | upstream astatv menolak token |
+| `dead-source` | 3 | astatv menandai tidak playable |
+| `timeout` | 2 | melewati batas waktu uji |
+| `seg-kecil` | 1 | segmen < ambang minimum |
+| `empty` | 1 | respons kosong |
 
-`geo` (403 wilayah) dan `drm` (butuh kunci) bukan kerusakan akibat pengurutan —
-itu sifat sumbernya. `jalan` = `ok` + `dash_ok`.
+`geo`/`drm` bukan cacat playlist — itu sifat sumbernya. **`ok` = bisa diputar
+dari jaringan yang tepat.**
 
-## Bukti pengurutan tidak merusak apa pun
+## Hasil uji ulang entri yang ditandai
 
-- 863 blok identik byte-per-byte sebelum vs sesudah sort, kecuali nama kanal
-  (fallback `(2)`, `(3)`, …). Diverifikasi `sort_channels.py --verify-against`.
-- `tvg-id`, URL, `group-title`, logo, bundel `#EXTVLCOPT`/`#KODIPROP` utuh;
-  `verify_keys.py` → **All keys correct**.
-- `qc_strict.py --struct-only` → **OK** pada `dhanytv.m3u`, `dhanytv-ott.m3u`,
-  `televizo/dhanytv-televizo.m3u8`, `televizo/dhanytv-televizo-id.m3u8`.
-- 26 unit test lulus.
+Kegagalan di tabel atas diuji ulang satu per satu sebelum ada yang dibuang:
 
-## Cacat kanal Indonesia (6)
+| Entri | Hasil uji ulang | Keputusan |
+|---|---|---|
+| `Aaj Ki Khabar`, `Disney LA Mexico (720p)`, `Channel S`, `2GB Sydney`, `6PR Perth`, `MNCTV` | segmen 200 setelah manifest segar | dipertahankan |
+| `AXN` (280), `Rede UTV` (339), `TV Sim Cachoeiro` (427), `Terra Viva` (431) | `/api/s/<id>` balas 424: `EHOSTUNREACH` / upstream 404 / connect timeout | diblokir |
+| `VTV` (intechmedia) | TCP timeout konsisten, bukan 404 | dipertahankan, dipantau |
+| entri `.mpd` astatv yang dilaporkan 404 | `curl -L` balas 302 → MPD 200 (`application/dash+xml`) | bukan cacat playlist |
 
-LingkarTV (`http_424`), Ashiil TV 480p (`decode_error`), Love Nature V+
-(`timeout`), SIN PO TV (`timeout`), The Indonesia Channel (`timeout`),
-TV Tabalong (`timeout`).
+## Yang diperbaiki di run ini
 
-## Daftar lengkap cacat
+- **Blocklist tidak pernah cocok di host baru.** Regex besar di
+  `update-script/blocklist.txt` hanya menunjuk `astatv(-api).pages.dev`, jadi
+  setelah migrasi ke `astatv.karaa.web.id` semua kanal mati lama muncul lagi
+  setiap build. Ditambahkan pola host baru, terbatas pada id yang benar-benar
+  diuji mati (280/339/427/431). Id lama **tidak** disalin apa adanya: `i10033`
+  (Magna Channel) justru hidup di host baru.
+- **AXN (280) dihapus dari `protected_channels.json`.** Entri itu membuat
+  stream mati dipulihkan setiap run setelah cleanup, melewati blocklist.
+- **`MAGNA Channel (DensTV)` sebenarnya `Indonesiana.TV`.** Entri menunjuk
+  `astatv /api/s/i10024` dengan id, logo, dan nama Magna. Dilabeli ulang jadi
+  `Indonesiana TV` (`tvg-id="Indonesiana.TV"`, logo `/logo/i10024.png`) dan
+  ditambahkan ke `epg.xml`; Magna Channel sendiri tetap ada di id `i10033`
+  (playable).
 
-- `dead` — Cinemax (HBO Group)
-- `http_424` — LingkarTV (Indonesia Channels)
-- `timeout` — Mentari TV (Kids)
-- `timeout` — Sky News Extra 1 (Australia)
-- `badmanifest` — CGTN (News)
-- `timeout` — DAZN Ringside (Sports)
-- `timeout` — beIN Sports XTRA [CH3] (Sports)
-- `decode_error` — AMC Europe (Premium Movies)
-- `timeout` — HOLLYWOOD MOVIES (United States)
-- `dead` — Disney Jr. Latin America (576p) (Animation & Anime)
-- `decode_error` — Berita RTM (Malaysia)
-- `blank` — TV1 HD (Malaysia)
-- `blank` — MBC Loud (Saudi Arabia)
-- `timeout` — Al Mashhad (1080p) (UAE & Arab)
-- `decode_error` — FM ITALIA (1080p) (Italy)
-- `timeout` — Juwelo Italia (480p) (Italy)
-- `timeout` — COM Brasil (Brazil)
-- `blank` — Telemundo (Sports)
-- `blank` — America TV (720p) (Argentina)
-- `decode_error` — Ashiil TV (480p) (Indonesia Channels)
-- `timeout` — Love Nature V+ (Indonesia Channels)
-- `timeout` — SIN PO TV (Indonesia Channels)
-- `timeout` — The Indonesia Channel (1080p) (Indonesia Channels)
-- `timeout` — TV Tabalong (Local Channels)
-- `timeout` — TVRI Jogja (TVRI)
-- `badmanifest` — FIFA+ (Toffee Direct 1080p) (WorldCup 2026)
-- `decode_error` — ADO TV (720p) (Sports)
-- `timeout` — Monomax Sports (Sports)
-- `timeout` — Thairath Sports (Sports)
-- `decode_error` — Alien Nation by DUST (1080p) (Premium Movies)
-- `timeout` — Afarin Baxcha (1080p) (Kids)
-- `http_503` — Balapan International (1080p) (Kids)
-- `timeout` — 312 ТВ (406p) (Entertainment)
-- `decode_error` — ALLBLK Gems (720p) (Entertainment)
-- `decode_error` — Backstage (1080p) (Documentary)
-- `decode_error` — BBC Earth Czechia (Documentary)
-- `timeout` — Arabica TV (720p) (Music)
-- `timeout` — Aire de Santa Fe (1080p) (Argentina)
-- `timeout` — Canal Motor (720p) (Auto / Motor)
-- `timeout` — Canal Educação (Brazil)
-- `timeout` — 6 Wise Tv (720p) (Family)
-- `timeout` — AB1 (720p) (France)
-- `timeout` — Animaux (720p) (France)
-- `timeout` — Automoto la chaine (720p) (France)
-- `timeout` — Aastha (576p) (India)
-- `http_503` — Ardan Radio Bandung (Internet Radio)
-- `badmanifest` — i-Radio Jakarta (Internet Radio)
-- `timeout` — 50 Canale (720p) (Italy)
-- `timeout` — 7 Gold (1080p) (Italy)
-- `decode_error` — Casa Italia 53 (720p) (Italy)
-- `decode_error` — TR Sport (480p) (Italy)
-- `decode_error` — CGNTV Japan (1080p) (Japan)
-- `timeout` — GSTV (720p) (Japan)
-- `timeout` — TV-U Yamagata (1080i) (Japan)
-- `timeout` — YTS Yamagata TV (1080i) (Japan)
-- `timeout` — Arirang Radio (Korea)
-- `blank` — OKEY (Malaysia)
-- `timeout` — .sci-fi (576p) (Russia)
-- `timeout` — Asharq Discovery (2) (Saudi Arabia)
-- `decode_error` — LBC (1080p) [Geo-blocked] (Saudi Arabia)
-- `decode_error` — Always Funny Videos (720p) (Series)
-- `timeout` — Antiques Roadshow PBS (1080p) (Series)
-- `decode_error` — At Home with Family Handyman (720p) (Series)
-- `blank` — M-Live 1 (Singapore)
-- `timeout` — 3CatInfo (1080p) (Spain)
-- `timeout` — Altas TV (1080p) (Turkey)
-- `timeout` — CBS tv (United Kingdom)
-- `decode_error` — Ca Mau TV (720p) [Geo-blocked] (Vietnam)
+## Bukti struktur
+
+- `compat_check.py --epg epg.xml` → **0 temuan** pada keempat varian
+  (868 / 792 / 805 / 215 entri).
+- `sort_channels.py --check` lolos di `dhanytv.m3u` dan `dhanytv-ott.m3u`.
+- 26 unit test Python dan seluruh test parser M3U web lolos.
+- Semua URL DASH berakhiran `.mpd`; `license_key` ClearKey hanya muncul pada URL
+  `.mpd` (aturan R13).
+- 45 entri memakai `license_key` ClearKey; setiap `kid` dicocokkan dengan
+  `default_KID` MPD saat build (44 statis cocok, 1 multi-KID memakai URL
+  lisensi `/api/ck/<id>`).
+
+## Catatan HTTP 424 / `dash-seg` pada astatv
+
+`/api/s/<id>.mpd` memakai segmen bertoken (`/api/d?...t=…`) yang dibuat saat
+manifest diminta. Kalau manifest diambil lama lalu segmen dinomori dari
+`startNumber` yang sudah basi, server membalas `424` (nomor segmen di luar
+jendela hidup). Uji ulang dengan manifest segar pada `477` dan `5393`:
+segmen pada `startNumber` dan beberapa nomor berikutnya membalas `200`
+(300–430 KB), jadi URL playlist benar; `424` adalah artefak uji, bukan cacat
+playlist.

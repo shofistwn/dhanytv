@@ -2,14 +2,14 @@
 
 # 📺 dhanytv — IPTV Indonesia Gratis · Playlist M3U & EPG XMLTV
 
-**Playlist IPTV Indonesia gratis** dengan **920+ channel live TV** dari **27+ negara**, **EPG XMLTV** lengkap (32.900+ programme), dan **update otomatis tiap hari**. Siap pakai di **TiviMate, Kodi, VLC, OTT Navigator, Android TV & Smart TV**.
+**Playlist IPTV Indonesia gratis** dengan **868 channel live TV** dari **30+ negara**, **EPG XMLTV** lengkap (21.600+ programme), dan **update otomatis tiap hari**. Siap pakai di **TiviMate, Kodi, VLC, OTT Navigator, Android TV & Smart TV**.
 
 [![Auto Update](https://img.shields.io/github/actions/workflow/status/dhasap/dhanytv/auto-update.yml?label=auto-update&logo=githubactions&logoColor=white)](https://github.com/dhasap/dhanytv/actions)
 [![Last Commit](https://img.shields.io/github/last-commit/dhasap/dhanytv?logo=git&logoColor=white)](https://github.com/dhasap/dhanytv/commits/main)
 [![Stars](https://img.shields.io/github/stars/dhasap/dhanytv?style=flat&logo=github)](https://github.com/dhasap/dhanytv/stargazers)
-[![Channels](https://img.shields.io/badge/channels-920+-blue)](#-kategori-channel)
-[![OTT](https://img.shields.io/badge/OTT--friendly-740+-purple)](#-link-playlist)
-[![EPG](https://img.shields.io/badge/EPG-870+-channels-green)](#-epg-electronic-program-guide)
+[![Channels](https://img.shields.io/badge/channels-868-blue)](#-kategori-channel)
+[![OTT](https://img.shields.io/badge/OTT--friendly-792-purple)](#-link-playlist)
+[![EPG](https://img.shields.io/badge/EPG-868-channels-green)](#-epg-electronic-program-guide)
 [![Format](https://img.shields.io/badge/format-M3U%20%7C%20M3U8%20%7C%20XMLTV-orange)](#-link-playlist)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
@@ -17,7 +17,7 @@
 
 </div>
 
-> **English:** Free Indonesia IPTV playlist — 1040+ M3U/M3U8 live TV channels from 27+ countries, XMLTV EPG guide, daily auto-update. Works with TiviMate, Kodi, VLC, OTT Navigator, Android TV & Smart TV.
+> **English:** Free Indonesia IPTV playlist — 868 M3U/M3U8 live TV channels from 27+ countries, XMLTV EPG guide, daily auto-update. Works with TiviMate, Kodi, VLC, OTT Navigator, Android TV & Smart TV.
 
 ---
 
@@ -69,12 +69,12 @@ Salin salah satu link di bawah ke IPTV player kamu:
 
 | Statistik | Jumlah |
 |-----------|--------|
-| Channel playlist utama | **859** |
-| Channel OTT-friendly | **829** |
-| Channel varian Televizo | **842** (penuh) · **193** (Indonesia) |
-| Channel dengan EPG | **879** (semua tvg-id di playlist tercakup) |
-| Programme entries | **23.800+** |
-| Negara | **55 grup/negara** |
+| Channel playlist utama | **868** |
+| Channel OTT-friendly | **792** |
+| Channel varian Televizo | **805** (penuh) · **215** (Indonesia) |
+| Channel dengan EPG | **868** (semua tvg-id di playlist tercakup) |
+| Programme entries | **21.600+** |
+| Negara | **60 grup/negara** |
 | Update | **Otomatis tiap hari** |
 
 ---
@@ -83,14 +83,16 @@ Salin salah satu link di bawah ke IPTV player kamu:
 
 ### 1. Install IPTV Player
 
-| App | Platform | Catatan |
-|-----|----------|---------|
-| **TiviMate** | Android TV / Fire TV | ⭐ Paling recommended, support DASH/DRM |
-| **OTT Navigator** | Android / Android TV | Support DASH/DRM + EPG bagus |
-| **Kodi** + PVR IPTV Simple Client | Semua platform | Gratis, butuh add-on InputStream Adaptive untuk DASH/DRM |
-| **VLC** | Semua platform | Universal, **tapi tidak support DRM** |
-| **OttPlayer / SS IPTV** | Samsung / LG TV | Untuk Smart TV |
-| **GSE Smart IPTV** | iOS / Apple TV | Untuk pengguna Apple |
+| App | HLS | DASH (`.mpd`) | ClearKey statis | Header per kanal |
+|-----|:---:|:---:|:---:|:---:|
+| **Kodi** + InputStream Adaptive | ✓ | ✓ | ✓ | ✓ |
+| **OTT Navigator** | ✓ | ✓ | ✓ | ✓ |
+| **TiviMate** | ✓ | ✓ | ✓ | — |
+| **Televizo** | ✓ | ✓ | — | ✓ |
+| **VLC** | ✓ | ✓ | — | ✓ |
+| **IPTV Smarters / OttPlayer / SS IPTV** | ✓ | — | — | — |
+
+`✓` = didukung, `—` = tidak. ClearKey statis artinya kunci (`kid:key`) ditulis di playlist, tanpa server lisensi. TiviMate memakai User-Agent global per playlist, bukan per kanal, jadi kanal yang butuh Referer/UA khusus tetap gagal di sana.
 
 ### 2. Tambah Playlist
 
@@ -104,10 +106,23 @@ EPG sudah tertanam di header playlist. Kalau jadwal tidak muncul, tambah URL EPG
 
 ### 3. Channel "tidak didukung"?
 
-Channel **(V+)** / **(DASH/MPD)** memakai format **DASH + DRM ClearKey**. Hanya jalan di player yang support DRM:
-- ✅ **TiviMate**, **OTT Navigator** — native
-- ✅ **Kodi** — install `InputStream Adaptive`
-- ❌ **VLC / player bawaan Smart TV** — tidak support DRM → pakai playlist **OTT** atau channel HLS di grup **Indonesia Channels**
+Kanal olahraga/premium tertentu memakai **MPEG-DASH**. Di playlist, URL-nya
+berakhiran `.mpd` (bukan `.m3u8`), jadi player memilih parser DASH yang benar.
+Kalau kanal itu ber-DRM **ClearKey**, kuncinya sudah ditulis di baris
+`#KODIPROP:inputstream.adaptive.license_key` — tidak perlu isian lisensi manual.
+
+- ✅ **Kodi**, **OTT Navigator**, **TiviMate** — membaca `license_key` ClearKey
+- ❌ **VLC**, **Televizo**, **IPTV Smarters**, player Smart TV — tidak punya isian DRM → pakai playlist **OTT** atau **Televizo** (keduanya tanpa kanal DRM)
+- 📱 Kanal yang butuh `Referer`/`User-Agent` khusus: hanya jalan di Kodi, OTT Navigator, VLC, Televizo. TiviMate hanya punya User-Agent global per playlist.
+
+## 📦 Empat varian playlist
+
+| Varian | Isi | Untuk |
+|---|---|---|
+| `dhanytv.m3u` | HLS + DASH + ClearKey lengkap | Kodi, OTT Navigator, TiviMate |
+| `dhanytv-ott.m3u` | HLS murni, DASH/DRM dibuang | Smart TV, IPTV Smarters, OttPlayer |
+| `televizo/dhanytv-televizo.m3u8` | HLS + DASH tanpa DRM | APK Televizo |
+| `televizo/dhanytv-televizo-id.m3u8` | Sama, grup Indonesia saja | APK Televizo, pengguna lokal |
 
 ---
 
@@ -142,12 +157,12 @@ Channel **(V+)** / **(DASH/MPD)** memakai format **DASH + DRM ClearKey**. Hanya 
 
 ## 📡 EPG (Electronic Program Guide)
 
-Jadwal acara dalam format **XMLTV** supaya muncul di TiviMate, Kodi, OTT Navigator, dan player lain. **Semua 870+ channel punya entri EPG** (audit otomatis memastikan tidak ada yang bolong) dengan **32.900+ programme**; channel yang belum cocok dengan sumber EPG diberi placeholder *"Jadwal belum tersedia"* agar tetap terbaca player.
+Jadwal acara dalam format **XMLTV** supaya muncul di TiviMate, Kodi, OTT Navigator, dan player lain. **Semua 868 channel punya entri EPG** (audit otomatis memastikan tidak ada yang bolong) dengan **21.600+ programme**; channel yang belum cocok dengan sumber EPG diberi placeholder *"Jadwal belum tersedia"* agar tetap terbaca player.
 
 | Statistik | Nilai |
 |-----------|-------|
-| Channel dengan EPG | 870+ (jadwal asli + placeholder, 100% ter-cover) |
-| Programme entries | 32.900+ |
+| Channel dengan EPG | 868 (jadwal asli + placeholder, 100% ter-cover) |
+| Programme entries | 21.600+ |
 | File size | ~9 MB |
 | Format | XMLTV (`epg.xml`) |
 
@@ -180,8 +195,8 @@ Dua file khusus APK **Televizo**, dibuat mengikuti [spesifikasi format Televizo]
 
 | Link pendek | Channel | Isi | Kegunaan |
 |---|---:|---|---|
-| **https://bit.ly/dhanytv-televizo** | **842** | Semua grup, kanal DASH ber-DRM dibuang | Pengguna Televizo yang mau daftar penuh |
-| **https://bit.ly/dhanytv-televizo-id** | **193** | Indonesia saja (grup tidak diubah) | Yang cuma butuh channel lokal |
+| **https://bit.ly/dhanytv-televizo** | **805** | Semua grup, kanal DASH ber-DRM dibuang | Pengguna Televizo yang mau daftar penuh |
+| **https://bit.ly/dhanytv-televizo-id** | **216** | Indonesia saja (grup tidak diubah) | Yang cuma butuh channel lokal |
 
 | 1. Buka Televizo | 2. Pilih M3U baru | 3. Isi nama + tautan |
 |---|---|---|
@@ -216,7 +231,7 @@ Sedang memutar **RCTI**: player diplay HLS langsung, di bawahnya tampil jadwal
 
 | Fitur | Keterangan |
 |---|---|
-| Mode playlist | **OTT (kompatibel)** untuk semua player, **Lengkap** memakai `dhanytv.m3u` (863 channel, DASH/DRM via Shaka) |
+| Mode playlist | **OTT (kompatibel)** untuk semua player, **Lengkap** memakai `dhanytv.m3u` (868 channel, DASH/DRM via Shaka) |
 | EPG | Tab **Panduan**: jadwal per channel, progress acara, zona Asia/Jakarta |
 | Pencarian & kategori | Filter langsung dari 831 channel OTT |
 | Favorit | Simpan channel ke `localStorage`, muncul di tab **Favorit** |
@@ -276,11 +291,11 @@ Hasil uji terakhir (dari VPS luar Indonesia): **951 channel · 731 `ok` (77%) ·
 ## 📁 Struktur Repo
 
 ```
-├── dhanytv.m3u                 # Playlist utama (920+ channel)
-├── dhanytv-ott.m3u             # Playlist OTT-friendly (829 channel, non-DASH/DRM)
+├── dhanytv.m3u                 # Playlist utama (868 channel)
+├── dhanytv-ott.m3u             # Playlist OTT-friendly (792 channel, HLS murni, DASH/DRM dibuang)
 ├── televizo/                   # Varian khusus APK Televizo (penuh + Indonesia)
-│   ├── dhanytv-televizo.m3u8   # 842 channel, DRM DASH dibuang
-│   ├── dhanytv-televizo-id.m3u8# 193 channel Indonesia
+│   ├── dhanytv-televizo.m3u8   # 805 channel, DASH non-DRM, DRM dibuang
+│   ├── dhanytv-televizo-id.m3u8# 215 channel Indonesia
 │   └── img/                    # 6 screenshot tutorial pasang
 │   └── README.md               # Aturan format + cara pakai
 ├── update-script/popularity.json  # Tabel peringkat popularitas channel
@@ -353,6 +368,20 @@ Channel manual (yang tidak ada di source) ditambahkan di **`update-script/extra_
       <a href="https://github.com/Tesjiwa">
         <img src="https://github.com/Tesjiwa.png?size=200" width="96" alt="Tesjiwa"><br>
         <sub><b>Tesjiwa</b></sub>
+      </a>
+    </td>
+    <td align="center" width="140">
+      <a href="https://github.com/CSJ486">
+        <img src="https://github.com/CSJ486.png?size=200" width="96" alt="CSJ486"><br>
+        <sub><b>CSJ486</b></sub><br>
+        <sub>lapor bug Indosiar</sub>
+      </a>
+    </td>
+    <td align="center" width="140">
+      <a href="https://github.com/MeowLuckly">
+        <img src="https://github.com/MeowLuckly.png?size=200" width="96" alt="MeowLuckly"><br>
+        <sub><b>MeowLuckly</b></sub><br>
+        <sub>perbaiki Indosiar</sub>
       </a>
     </td>
     <td align="center" width="140">

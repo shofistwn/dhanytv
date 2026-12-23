@@ -2,14 +2,14 @@
   "input": "/home/runner/work/dhanytv/dhanytv/dhanytv.m3u",
   "epg_url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
   "versi_aturan": "SPEC.md 28-11-2026 (Televizo 1.9.9.44-d)",
-  "jumlah_masuk": 2559,
+  "jumlah_masuk": 2557,
   "header_masuk": {
     "url-tvg": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml",
     "x-tvg-url": "https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml"
   },
   "varian_penuh": {
     "file": "/home/runner/work/dhanytv/dhanytv/televizo/dhanytv-televizo.m3u8",
-    "jumlah_keluar": 2488,
+    "jumlah_keluar": 2486,
     "dibuang_drm": 65,
     "dibuang_tanpa_tvg_id": 0,
     "dibuang_duplikat": 6
@@ -157,6 +157,13 @@
       "group": "Premium Movies",
       "tvg_id": "auto.romedy.now",
       "url": "https://times-ott-live.akamaized.net/romedynow_wv_drm/index.mpd",
+      "alasan": "KODIPROP ber-DRM (ClearKey)"
+    },
+    {
+      "nama": "Duck tv",
+      "group": "Kids",
+      "tvg_id": "5f4fb4cf605ddf000748e16f",
+      "url": "https://a77aivottepl-a.akamaihd.net/pdx-nitro/live/clients/dash/enc/zuf794yutz/out/v1/ca3534bfe4f148298b36719204d108e0/cenc.mpd",
       "alasan": "KODIPROP ber-DRM (ClearKey)"
     },
     {
@@ -444,13 +451,6 @@
       "group": "Premium Movies",
       "tvg_id": "auto.mnx",
       "url": "https://times-ott-live.akamaized.net/mnxhd_wv_drm/index.mpd",
-      "alasan": "KODIPROP ber-DRM (ClearKey)"
-    },
-    {
-      "nama": "VTV",
-      "group": "Kids",
-      "tvg_id": "auto.vtv",
-      "url": "https://a77aivottepl-a.akamaihd.net/pdx-nitro/live/clients/dash/enc/zuf794yutz/out/v1/ca3534bfe4f148298b36719204d108e0/cenc.mpd",
       "alasan": "KODIPROP ber-DRM (ClearKey)"
     },
     {
@@ -1136,7 +1136,7 @@
   "jumlah_header_ditambal": 44,
   "epg": {
     "file": "/home/runner/work/dhanytv/dhanytv/epg.xml",
-    "jumlah_channel_epg": 2559,
+    "jumlah_channel_epg": 2557,
     "jumlah_tvg_id_tanpa_epg": 0,
     "tvg_id_tanpa_epg": []
   },

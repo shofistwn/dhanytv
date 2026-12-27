@@ -16,14 +16,14 @@
   },
   "varian_indonesia": {
     "file": "/home/runner/work/dhanytv/dhanytv/televizo/dhanytv-televizo-id.m3u8",
-    "jumlah_keluar": 167,
+    "jumlah_keluar": 168,
     "filter_grup": [
       "Indonesia Channels",
       "Local Channels",
       "TVRI"
     ],
     "filter_akhiran_tvg_id": ".id",
-    "jumlah_kandidat_indonesia": 172
+    "jumlah_kandidat_indonesia": 173
   },
   "drm_dibuang": [
     {
